@@ -608,6 +608,42 @@
     }
     .status-toast.show { opacity: 1; }
 
+    /* Corações transparentes flutuando pela tela ao favoritar */
+    .floating-hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 300;
+    }
+
+    .floating-heart {
+      position: fixed;
+      bottom: -40px;
+      color: rgba(217, 30, 38, 0.42);
+      font-size: 1.5rem;
+      user-select: none;
+      will-change: transform, opacity;
+      animation: floatHeartUp var(--dur, 2.8s) ease-out forwards;
+    }
+
+    @keyframes floatHeartUp {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.75) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: var(--max-op, 0.52);
+      }
+      80% {
+        opacity: var(--max-op, 0.42);
+      }
+      100% {
+        transform: translate3d(var(--drift, 24px), -105vh, 0) scale(1.25) rotate(var(--rot, 18deg));
+        opacity: 0;
+      }
+    }
+
     /* Tela de Login */
     .login-body {
       padding: 1.5rem 1.6rem 2rem;
@@ -1386,6 +1422,7 @@
         currentIdx = idx;
         const track = tracks[idx];
         audio.src = track.url;
+        audio.load();
         audio.playbackRate = SPEEDS[speedIdx];
 
         currentChapterLabel.textContent = track.title;
@@ -1400,8 +1437,10 @@
         audio.addEventListener("loadedmetadata", () => {
           durationTimeEl.textContent = formatTime(audio.duration);
           if (startTime > 0 && startTime < audio.duration) audio.currentTime = startTime;
-          if (autoplay) playCurrent();
         }, { once: true });
+
+        // No iOS Safari, chamar play() imediatamente na mesma instância <audio> mantém o áudio desbloqueado entre faixas
+        if (autoplay) playCurrent();
 
         updateMediaSession(track);
         renderChapters();
@@ -1528,6 +1567,39 @@
         showToast(shuffleMode ? "Modo aleatório ativado" : "Modo sequencial");
       });
 
+      function spawnFloatingHearts() {
+        if (prefersReducedMotion) return;
+        let layer = document.querySelector(".floating-hearts-layer");
+        if (!layer) {
+          layer = document.createElement("div");
+          layer.className = "floating-hearts-layer";
+          layer.setAttribute("aria-hidden", "true");
+          document.body.appendChild(layer);
+        }
+        const count = 16;
+        for (let i = 0; i < count; i++) {
+          const heart = document.createElement("span");
+          heart.className = "floating-heart";
+          heart.textContent = "♥";
+          const left = 6 + Math.random() * 88;
+          const size = 1.1 + Math.random() * 1.4;
+          const dur = 2.1 + Math.random() * 1.4;
+          const delay = Math.random() * 0.45;
+          const drift = (Math.random() * 80 - 40).toFixed(0) + "px";
+          const rot = (Math.random() * 40 - 20).toFixed(0) + "deg";
+          const maxOp = (0.28 + Math.random() * 0.34).toFixed(2);
+          heart.style.left = left + "vw";
+          heart.style.fontSize = size + "rem";
+          heart.style.animationDelay = delay + "s";
+          heart.style.setProperty("--dur", dur + "s");
+          heart.style.setProperty("--drift", drift);
+          heart.style.setProperty("--rot", rot);
+          heart.style.setProperty("--max-op", maxOp);
+          layer.appendChild(heart);
+          setTimeout(() => heart.remove(), (dur + delay) * 1000 + 150);
+        }
+      }
+
       likeBtn.addEventListener("click", () => {
         const track = (currentBook.tracks || [])[currentIdx];
         if (!track) return;
@@ -1537,6 +1609,7 @@
         const isLiked = likedSet.has(key);
         likeBtn.classList.toggle("liked", isLiked);
         likeBtn.setAttribute("aria-pressed", String(isLiked));
+        spawnFloatingHearts();
         renderLibrary();
         saveState();
       });
