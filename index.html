@@ -70,12 +70,13 @@
     }
 
     .bijou-ribbon {
-      height: 8px;
+      height: 12px;
       width: 100%;
+      flex-shrink: 0;
       background: repeating-linear-gradient(
         90deg,
-        var(--red-primary) 0 14px,
-        var(--bg-page) 14px 28px
+        #D91E26 0 12px,
+        #FFFFFF 12px 24px
       );
     }
 
@@ -108,11 +109,11 @@
         height: 100dvh;
         overflow: hidden;
       }
-      .bijou-ribbon { height: 5px; }
+      .bijou-ribbon { height: 10px; }
       .app-shell {
         padding: 0;
         max-width: 100%;
-        height: calc(100dvh - 5px);
+        height: calc(100dvh - 10px);
       }
       .phone-card {
         border-radius: 0;
@@ -479,7 +480,7 @@
     }
     .btn-pill-secondary:hover { border-color: var(--red-primary); background: var(--bg-hover); }
 
-    .chapters-list-wrap { flex: 1; overflow-y: auto; padding: 0 0.75rem 1rem; max-height: 390px; }
+    .chapters-list-wrap { flex: 1; min-height: 0; overflow-y: auto; padding: 0 0.75rem 1rem; }
     .chapters-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
 
     .chapter-item-btn {
@@ -503,7 +504,7 @@
     .chapter-sub { display: block; font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.1rem; }
 
     /* Biblioteca */
-    .library-body { flex: 1; overflow-y: auto; padding: 0.5rem 1.25rem 1.25rem; }
+    .library-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0.5rem 1.25rem 1.25rem; }
 
     .genre-filters {
       display: flex;
@@ -602,6 +603,8 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom));
+      flex-shrink: 0;
+      margin-top: auto;
     }
 
     .nav-tab {
@@ -827,7 +830,6 @@
 
     <!-- TELA 0: LOGIN -->
     <section class="phone-card" id="viewLogin" data-active="false" aria-label="Entrar no aplicativo">
-      <div class="phone-stripe-accent" aria-hidden="true"></div>
       <div class="login-body">
         <div class="login-emblem" aria-hidden="true">
           <img src="data:image/jpeg;base64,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" alt="" style="width:54px;height:54px;object-fit:contain;mix-blend-mode:multiply;border-radius:50%;" />
@@ -860,7 +862,6 @@
 
     <!-- TELA 1: NOW PLAYING -->
     <section class="phone-card" id="viewPlayer" data-active="true" aria-label="Reprodutor Agora Tocando">
-      <div class="phone-stripe-accent" aria-hidden="true"></div>
 
       <header class="top-bar">
         <button type="button" class="icon-btn" id="toChaptersBtn" aria-label="Abrir lista de capítulos">
@@ -950,7 +951,6 @@
 
     <!-- TELA 2: CAPÍTULOS -->
     <section class="phone-card" id="viewChapters" data-active="false" aria-label="Lista de capítulos">
-      <div class="phone-stripe-accent" aria-hidden="true"></div>
 
       <header class="top-bar">
         <button type="button" class="icon-btn" id="chaptersBackBtn" aria-label="Voltar ao reprodutor">
@@ -1017,7 +1017,6 @@
 
     <!-- TELA 3: BIBLIOTECA DE ÁUDIOS -->
     <section class="phone-card" id="viewLibrary" data-active="false" aria-label="Biblioteca de livros por gênero">
-      <div class="phone-stripe-accent" aria-hidden="true"></div>
 
       <header class="top-bar">
         <button type="button" class="icon-btn" id="libraryBackBtn" aria-label="Voltar ao reprodutor">
@@ -1112,8 +1111,8 @@
         }
       } catch (_) {}
 
-      // Atualiza automaticamente os capítulos e capas direto das pastas do Google Drive via servidor Render
-      Promise.all(BOOKS.map(async (b) => {
+      // Aguarda carregar os capítulos atualizados direto das pastas do Google Drive antes de iniciar o player
+      await Promise.all(BOOKS.map(async (b) => {
         if (!b.driveFolderId) return;
         try {
           const r = await fetch(`/api/folder/${b.driveFolderId}`, { cache: "no-store" });
@@ -1122,11 +1121,9 @@
           if (info.coverUrl) b.coverUrl = info.coverUrl;
           if (Array.isArray(info.tracks) && info.tracks.length) b.tracks = info.tracks;
         } catch (_) {}
-      })).then(() => {
-        if (typeof renderLibrary === "function") renderLibrary();
-        if (typeof renderChapters === "function") renderChapters();
-        if (currentBook && currentBook.coverUrl) setBookCover(currentBook);
-      });
+      }));
+      clearTimeout(splashTimer);
+      setTimeout(hideSplash, 150);
 
       const audio = document.getElementById("audioEl");
       const viewLogin = document.getElementById("viewLogin");
