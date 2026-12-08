@@ -4,39 +4,16 @@
     "genre": "SUSPENSE",
     "title": "Uni-Duni-Tê",
     "author": "M. J. Arlidge",
-    "coverUrl": "livros/uni-duni-te/capa.png",
-    "localCover": "livros/uni-duni-te/capa.png",
+    "driveFolderId": "12SQGqyQHUhDZlL3MaYt1PKa4J2X8DrU8",
+    "coverUrl": "/api/drive/1RzDcahbKSJg2F0b_LQKKCjqdUgxUjkc5",
+    "localCover": "/api/drive/1RzDcahbKSJg2F0b_LQKKCjqdUgxUjkc5",
     "tracks": [
-      {
-        "title": "Capítulo 01 — 04_1",
-        "url": "livros/uni-duni-te/01.mp3",
-        "meta": "Audiobook"
-      },
-      {
-        "title": "Capítulo 02 — 05_2",
-        "url": "livros/uni-duni-te/02.mp3",
-        "meta": "Audiobook"
-      },
-      {
-        "title": "Capítulo 03 — 06_3",
-        "url": "livros/uni-duni-te/03.mp3",
-        "meta": "Audiobook"
-      },
-      {
-        "title": "Capítulo 04 — 07_4",
-        "url": "livros/uni-duni-te/04.mp3",
-        "meta": "Audiobook"
-      },
-      {
-        "title": "Capítulo 05 — 08_5",
-        "url": "livros/uni-duni-te/05.mp3",
-        "meta": "Audiobook"
-      },
-      {
-        "title": "Capítulo 06 — 09_6",
-        "url": "livros/uni-duni-te/06.mp3",
-        "meta": "Audiobook"
-      }
+      { "title": "Capítulo 01 — 04_1", "url": "/api/drive/198xjghV4HrIaDl8-mC1fdQkZVsGUoHNk", "meta": "Google Drive" },
+      { "title": "Capítulo 02 — 05_2", "url": "/api/drive/10nCl-RghAL5IxKwK7SHzEXnlXhlq-7eI", "meta": "Google Drive" },
+      { "title": "Capítulo 03 — 06_3", "url": "/api/drive/1lI7_FmV3jigWRdEoOmbFh6EO3li3Ct7a", "meta": "Google Drive" },
+      { "title": "Capítulo 04 — 07_4", "url": "/api/drive/1vXZRX8OUzK1_ecKAwSzcE7Owo5ubFa8R", "meta": "Google Drive" },
+      { "title": "Capítulo 05 — 08_5", "url": "/api/drive/1xjyNHyXDrEQdgH2i4ZpYXs4vnqguGbSn", "meta": "Google Drive" },
+      { "title": "Capítulo 06 — 09_6", "url": "/api/drive/11VJ1jicIUFLUXqJODQF66lUjxJ40BV2T", "meta": "Google Drive" }
     ]
   },
   {
@@ -44,6 +21,7 @@
     "genre": "ROMANCE",
     "title": "Leitura de verão",
     "author": "Emily Henry",
+    "driveFolderId": "1F8Y3Vs0wxBYxu8Mpwtvsx24p2NuMMJQV",
     "coverUrl": "",
     "localCover": "",
     "tracks": []
