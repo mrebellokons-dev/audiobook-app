@@ -994,6 +994,7 @@
         <div class="quick-jump-row">
           <button type="button" class="pill-mini-btn" id="back15Btn">↺ -15s</button>
           <button type="button" class="pill-mini-btn" id="fwd15Btn">+15s ↻</button>
+          <button type="button" class="pill-mini-btn" id="openCurrentPdfBtn" hidden>Ler PDF</button>
         </div>
       </div>
 
@@ -1181,7 +1182,10 @@
       </header>
       <div class="pdf-reader-actions">
         <span style="font-size:0.8rem;color:var(--ink-muted);font-weight:600;" id="pdfReaderAuthor"></span>
-        <a id="pdfExternalLink" class="pill-mini-btn" href="#" target="_blank" rel="noopener" style="text-decoration:none;">Abrir / Baixar PDF</a>
+        <div style="display:flex;gap:0.4rem;align-items:center;">
+          <button type="button" class="pill-mini-btn" id="openCurrentAudioBtn">Ouvir Audiobook</button>
+          <a id="pdfExternalLink" class="pill-mini-btn" href="#" target="_blank" rel="noopener" style="text-decoration:none;">Abrir PDF</a>
+        </div>
       </div>
       <iframe id="pdfFrame" class="pdf-reader-frame" title="Leitor do livro em PDF"></iframe>
     </section>
@@ -1673,11 +1677,25 @@
         });
       });
 
+      let activePdfBook = null;
+      const openCurrentPdfBtn = document.getElementById("openCurrentPdfBtn");
+      const openCurrentAudioBtn = document.getElementById("openCurrentAudioBtn");
+
+      openCurrentPdfBtn.addEventListener("click", () => openPdfBook(currentBook));
+      openCurrentAudioBtn.addEventListener("click", () => {
+        if (activePdfBook) {
+          if (currentBook.id !== activePdfBook.id) selectBook(activePdfBook, 0, 0, false);
+        }
+        pdfFrame.src = "about:blank";
+        switchView("player");
+      });
+
       function openPdfBook(book) {
         if (!book.pdfUrl) {
           showToast("O PDF deste livro ainda não foi adicionado na pasta.");
           return;
         }
+        activePdfBook = book;
         pdfReaderTitle.textContent = book.title;
         pdfReaderAuthor.textContent = book.author;
         pdfExternalLink.href = book.pdfUrl;
@@ -1732,6 +1750,7 @@
         bookTitleMain.textContent = book.title;
         bookAuthorMain.textContent = book.author;
         document.title = `${book.title} — ${book.author} | Audiobook`;
+        openCurrentPdfBtn.hidden = !book.pdfUrl;
         setBookCover(book);
         loadTrack(idx, startTime, autoplay);
         renderLibrary();
