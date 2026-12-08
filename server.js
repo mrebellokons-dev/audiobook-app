@@ -14,6 +14,7 @@ const MIME = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".mp4": "video/mp4",
   ".css": "text/css; charset=utf-8"
 };
 

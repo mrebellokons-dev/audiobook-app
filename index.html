@@ -665,11 +665,13 @@
       pointer-events: none;
     }
     .splash-kiss {
-      width: 96px;
-      height: 96px;
-      object-fit: contain;
+      width: min(210px, 56vw);
+      max-height: 210px;
+      border-radius: 26px;
+      object-fit: cover;
       mix-blend-mode: multiply;
-      animation: splashPulse 1.6s ease-in-out infinite;
+      filter: saturate(0.62) brightness(1.07) contrast(0.92);
+      opacity: 0.88;
     }
     .splash-text {
       font-family: var(--font-serif);
@@ -904,7 +906,7 @@
 </head>
 <body>
   <div class="splash-overlay" id="splashOverlay" aria-hidden="true">
-    <img class="splash-kiss" src="app-icon-192.png" alt="" />
+    <video class="splash-kiss" src="splash-kisses.mp4" autoplay loop muted playsinline preload="auto"></video>
     <p class="splash-text">Preparando seus áudios...</p>
   </div>
   <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>

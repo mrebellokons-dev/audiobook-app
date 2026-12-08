@@ -1,11 +1,12 @@
-const CACHE_NAME = "audiobook-pwa-v7";
+const CACHE_NAME = "audiobook-pwa-v8";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./livros.json",
   "./manifest.webmanifest",
   "./app-icon.png",
-  "./app-icon-192.png"
+  "./app-icon-192.png",
+  "./splash-kisses.mp4"
 ];
 
 self.addEventListener("install", (event) => {
