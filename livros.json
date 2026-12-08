@@ -1,0 +1,51 @@
+[
+  {
+    "id": "uni-duni-te",
+    "genre": "SUSPENSE",
+    "title": "Uni-Duni-Tê",
+    "author": "M. J. Arlidge",
+    "coverUrl": "livros/uni-duni-te/capa.png",
+    "localCover": "livros/uni-duni-te/capa.png",
+    "tracks": [
+      {
+        "title": "Capítulo 01 — 04_1",
+        "url": "livros/uni-duni-te/01.mp3",
+        "meta": "Audiobook"
+      },
+      {
+        "title": "Capítulo 02 — 05_2",
+        "url": "livros/uni-duni-te/02.mp3",
+        "meta": "Audiobook"
+      },
+      {
+        "title": "Capítulo 03 — 06_3",
+        "url": "livros/uni-duni-te/03.mp3",
+        "meta": "Audiobook"
+      },
+      {
+        "title": "Capítulo 04 — 07_4",
+        "url": "livros/uni-duni-te/04.mp3",
+        "meta": "Audiobook"
+      },
+      {
+        "title": "Capítulo 05 — 08_5",
+        "url": "livros/uni-duni-te/05.mp3",
+        "meta": "Audiobook"
+      },
+      {
+        "title": "Capítulo 06 — 09_6",
+        "url": "livros/uni-duni-te/06.mp3",
+        "meta": "Audiobook"
+      }
+    ]
+  },
+  {
+    "id": "leitura-de-verao",
+    "genre": "ROMANCE",
+    "title": "Leitura de verão",
+    "author": "Emily Henry",
+    "coverUrl": "",
+    "localCover": "",
+    "tracks": []
+  }
+]

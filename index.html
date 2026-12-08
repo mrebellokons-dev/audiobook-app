@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Uni-Duni-Tê — M. J. Arlidge | Audiobook</title>
+
+  <!-- PWA / Modo App para Android e iOS -->
+  <meta name="theme-color" content="#D91E26" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Audiobooks" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="livros/uni-duni-te/capa.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: #FAF2EE;
+      --bg-card: #FFFFFF;
+      --bg-soft: #FDF7F4;
+      --bg-hover: #F7EAE4;
+      --red-primary: #D91E26;
+      --red-accessible: #B8141B;
+      --red-soft: rgba(217, 30, 38, 0.10);
+      --ink: #1A181B;
+      --ink-muted: #5F5456;
+      --border: #EADCD6;
+      --shadow-phone: 0 20px 50px rgba(45, 20, 22, 0.10), 0 4px 14px rgba(45, 20, 22, 0.06);
+      --radius-phone: 32px;
+      --radius-cover: 22px;
+      --font-sans: "Quicksand", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--ink);
+      line-height: 1.45;
+      min-height: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0.5rem;
+      z-index: 999;
+      background: var(--red-accessible);
+      color: #FFFFFF;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 0.5rem;
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .bijou-ribbon {
+      height: 8px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--red-primary) 0 14px,
+        var(--bg-page) 14px 28px
+      );
+    }
+
+    .app-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 1rem 0.75rem 1.5rem;
+    }
+
+    @media (min-width: 600px) {
+      .app-shell { padding: 1.5rem 1rem 2rem; }
+    }
+
+    .phone-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-phone);
+      box-shadow: var(--shadow-phone);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 660px;
+      position: relative;
+    }
+
+    .phone-card[data-active="false"] { display: none; }
+
+    @media (max-width: 599px) {
+      .phone-card {
+        border-radius: 26px;
+        min-height: calc(100dvh - 2.2rem);
+      }
+    }
+
+    .phone-stripe-accent {
+      height: 5px;
+      background: repeating-linear-gradient(90deg, var(--red-primary) 0 10px, var(--bg-soft) 10px 20px);
+      opacity: 0.9;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.15rem 0.5rem;
+    }
+
+    .top-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      padding: 0;
+    }
+
+    .icon-btn:hover { background-color: var(--bg-hover); }
+    .icon-btn:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--red-accessible);
+      outline-offset: 2px;
+    }
+    .icon-btn.liked { color: var(--red-primary); }
+
+    .now-playing-body {
+      padding: 0.5rem 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .cover-wrap {
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 1 / 1;
+      margin: 0.5rem auto 1.2rem;
+      border-radius: var(--radius-cover);
+      overflow: hidden;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 30px rgba(217, 30, 38, 0.12), 0 6px 16px rgba(0, 0, 0, 0.08);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .cover-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.25rem;
+      background: var(--bg-soft);
+    }
+
+    .cover-fallback-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--red-accessible);
+      margin: 0 0 0.25rem;
+    }
+
+    .cover-fallback-author {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .track-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .track-meta-center { text-align: center; flex: 1; min-width: 0; }
+
+    .book-title-main {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .book-author-main {
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+      margin: 0.15rem 0 0;
+      font-weight: 600;
+    }
+
+    .chapter-badge {
+      display: inline-block;
+      margin-top: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--red-accessible);
+      background: var(--red-soft);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .waveform-box { margin: 0.25rem 0 0.4rem; position: relative; }
+
+    .waveform-bars {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      height: 48px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .wave-bar {
+      flex: 1;
+      background: #E4D5CF;
+      border-radius: 999px;
+      transition: background-color 0.12s ease, height 0.08s ease;
+      min-width: 2px;
+    }
+
+    .wave-bar.played { background: var(--red-primary); }
+
+    .seek-slider {
+      width: 100%;
+      accent-color: var(--red-accessible);
+      margin: 0.2rem 0 0;
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 0.25rem;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 1rem 0 0.75rem;
+      gap: 0.25rem;
+    }
+
+    .ctrl-secondary {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .ctrl-secondary:hover { background: var(--bg-hover); color: var(--ink); }
+    .ctrl-secondary.active { color: var(--red-accessible); background: var(--red-soft); }
+
+    .ctrl-skip {
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .ctrl-skip:hover { background: var(--bg-hover); }
+
+    .kiss-play-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 2px solid rgba(217, 30, 38, 0.22);
+      background: #FFF6F3;
+      box-shadow: 0 10px 24px rgba(217, 30, 38, 0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+      padding: 0;
+    }
+    .kiss-play-btn:hover { transform: scale(1.06); box-shadow: 0 12px 28px rgba(217, 30, 38, 0.30); }
+    .kiss-play-btn:active { transform: scale(0.96); }
+    .kiss-play-btn.is-playing { background: var(--red-primary); border-color: var(--red-primary); }
+    .kiss-svg { width: 48px; height: 36px; display: block; transition: transform 0.2s ease; }
+    .kiss-play-btn.is-playing .kiss-svg { opacity: 0.22; transform: scale(0.92); }
+
+    .pause-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+    .kiss-play-btn.is-playing .pause-overlay { display: flex; }
+
+    .quick-jump-row { display: flex; justify-content: center; gap: 0.75rem; margin-bottom: 0.25rem; }
+
+    .pill-mini-btn {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0.32rem 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-mini-btn:hover { border-color: var(--red-primary); color: var(--red-accessible); }
+
+    /* Capítulos */
+    .chapters-header {
+      padding: 0.5rem 1.25rem 0.9rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .thumb-cover {
+      width: 80px;
+      height: 80px;
+      border-radius: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    }
+    .thumb-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .chapters-meta { min-width: 0; flex: 1; }
+    .meta-kicker { font-size: 0.76rem; color: var(--ink-muted); font-weight: 600; margin: 0 0 0.15rem; }
+
+    .chapters-book-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .chapters-author { font-size: 0.9rem; color: var(--ink-muted); margin: 0.1rem 0 0.45rem; font-weight: 600; }
+
+    .action-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      padding: 0 1.25rem 0.9rem;
+    }
+
+    .btn-pill-primary {
+      background: var(--red-accessible);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 0.7rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      cursor: pointer;
+    }
+    .btn-pill-primary:hover { background: #9E1016; }
+
+    .btn-pill-secondary {
+      background: var(--bg-soft);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.7rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      cursor: pointer;
+    }
+    .btn-pill-secondary:hover { border-color: var(--red-primary); background: var(--bg-hover); }
+
+    .chapters-list-wrap { flex: 1; overflow-y: auto; padding: 0 0.75rem 1rem; max-height: 390px; }
+    .chapters-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+
+    .chapter-item-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .chapter-item-btn:hover { background: var(--bg-soft); }
+    .chapter-item-btn.active { background: var(--red-soft); border-color: rgba(217, 30, 38, 0.28); }
+    .chapter-num { width: 28px; text-align: center; font-size: 0.86rem; font-weight: 700; color: var(--ink-muted); flex-shrink: 0; }
+    .chapter-item-btn.active .chapter-num { color: var(--red-accessible); }
+    .chapter-info { flex: 1; min-width: 0; }
+    .chapter-name { display: block; font-size: 0.92rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chapter-sub { display: block; font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.1rem; }
+
+    /* Biblioteca */
+    .library-body { flex: 1; overflow-y: auto; padding: 0.5rem 1.25rem 1.25rem; }
+
+    .genre-filters {
+      display: flex;
+      gap: 0.35rem;
+      margin-bottom: 1rem;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+    }
+
+    .genre-pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0.38rem 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 1;
+      text-align: center;
+    }
+    .genre-pill.active { background: var(--red-accessible); border-color: var(--red-accessible); color: #FFFFFF; }
+
+    .genre-section { margin-bottom: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem; }
+
+    .book-card-btn {
+      width: 100%;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .book-card-btn:hover { border-color: var(--red-primary); background: var(--bg-hover); }
+    .book-card-btn.active { border-color: var(--red-accessible); background: var(--red-soft); }
+
+    .book-card-cover {
+      width: 62px;
+      height: 62px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--red-accessible);
+      font-size: 1.1rem;
+    }
+    .book-card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .book-card-info { flex: 1; min-width: 0; }
+    .book-card-title { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 0; }
+    .book-card-author { font-size: 0.84rem; color: var(--ink-muted); margin: 0.12rem 0 0.2rem; }
+    .book-card-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--red-accessible);
+      background: #FFFFFF;
+      border: 1px solid rgba(217, 30, 38, 0.22);
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    .mini-player {
+      margin: 0 0.75rem 0.65rem;
+      background: #1E181A;
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 0.55rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 8px 20px rgba(26, 24, 27, 0.18);
+    }
+    .mini-cover { width: 42px; height: 42px; border-radius: 10px; overflow: hidden; flex-shrink: 0; background: var(--red-primary); }
+    .mini-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mini-info { flex: 1; min-width: 0; cursor: pointer; }
+    .mini-title { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+    .mini-author { font-size: 0.74rem; color: #E0D3D5; margin: 0; }
+    .mini-play-btn {
+      width: 38px; height: 38px; border-radius: 50%; background: #FFFFFF; color: var(--red-accessible);
+      border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+
+    .bottom-nav {
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom));
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.22rem;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.25rem;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .nav-tab.active { color: var(--red-accessible); }
+
+    .status-toast {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 0.6rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .status-toast.show { opacity: 1; }
+
+    /* Tela de Login */
+    .login-body {
+      padding: 1.5rem 1.6rem 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1;
+    }
+
+    .login-emblem {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 1rem;
+      border-radius: 50%;
+      background: #FFF6F3;
+      border: 2px solid rgba(217, 30, 38, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(217, 30, 38, 0.16);
+    }
+
+    .login-title {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 700;
+      text-align: center;
+      margin: 0 0 0.25rem;
+      color: var(--ink);
+    }
+
+    .login-sub {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin: 0 0 1.5rem;
+    }
+
+    .login-field { margin-bottom: 1rem; }
+
+    .login-field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
+
+    .login-field input {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: var(--bg-soft);
+      color: var(--ink);
+    }
+
+    .login-field input[aria-invalid="true"] {
+      border-color: var(--red-accessible);
+    }
+
+    .login-error {
+      color: var(--red-accessible);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin: 0 0 0.85rem;
+      min-height: 1.1em;
+    }
+
+    .login-switch {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .login-switch button {
+      background: transparent;
+      border: none;
+      color: var(--red-accessible);
+      font-weight: 700;
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0.2rem 0.35rem;
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
+  <div class="bijou-ribbon" aria-hidden="true"></div>
+
+  <main id="main-content" class="app-shell" tabindex="-1">
+
+    <!-- TELA 0: LOGIN -->
+    <section class="phone-card" id="viewLogin" data-active="false" aria-label="Entrar no aplicativo">
+      <div class="phone-stripe-accent" aria-hidden="true"></div>
+      <div class="login-body">
+        <div class="login-emblem" aria-hidden="true">
+          <svg width="48" height="36" viewBox="0 0 120 90">
+            <path d="M10 43 C26 19, 45 12, 60 27 C75 12, 94 19, 110 43 C93 47, 76 45, 60 42 C44 45, 27 47, 10 43 Z" fill="#E01E26"/>
+            <path d="M13 47 C30 53, 46 52, 60 48 C74 52, 90 53, 107 47 C96 74, 78 84, 60 84 C42 84, 24 74, 13 47 Z" fill="#D91E26"/>
+            <path d="M22 45 C38 49, 48 48, 60 45 C72 48, 82 49, 98 45" stroke="#9B0F16" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="login-title" id="loginHeading">Bem-vinda de volta</h2>
+        <p class="login-sub" id="loginSub">Entre para ouvir seus audiobooks e salvar seus favoritos</p>
+
+        <form id="loginForm" novalidate>
+          <div class="login-field">
+            <label for="loginUser">Usuário ou e-mail</label>
+            <input type="text" id="loginUser" name="username" autocomplete="username" placeholder="ex.: maria" required />
+          </div>
+
+          <div class="login-field">
+            <label for="loginPass">Senha</label>
+            <input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="••••••••" required />
+          </div>
+
+          <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
+
+          <button type="submit" class="btn-pill-primary" id="loginSubmitBtn" style="width: 100%; padding: 0.85rem;">Entrar</button>
+        </form>
+
+        <p class="login-switch">
+          <span id="loginSwitchText">Ainda não tem conta?</span>
+          <button type="button" id="toggleAuthModeBtn">Criar conta</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- TELA 1: NOW PLAYING -->
+    <section class="phone-card" id="viewPlayer" data-active="true" aria-label="Reprodutor Agora Tocando">
+      <div class="phone-stripe-accent" aria-hidden="true"></div>
+
+      <header class="top-bar">
+        <button type="button" class="icon-btn" id="toChaptersBtn" aria-label="Abrir lista de capítulos">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <p class="top-title">Now Playing</p>
+        <span style="width: 40px;" aria-hidden="true"></span>
+      </header>
+
+      <div class="now-playing-body">
+        <div class="cover-wrap" id="mainCoverWrap">
+          <img id="mainCoverImg" src="livros/uni-duni-te/capa.png" alt="Capa do livro Uni-Duni-Tê de M. J. Arlidge" />
+          <div class="cover-fallback" id="mainCoverFallback" hidden>
+            <p class="cover-fallback-title" id="fallbackTitle">Uni-Duni-Tê</p>
+            <p class="cover-fallback-author" id="fallbackAuthor">M. J. Arlidge</p>
+          </div>
+        </div>
+
+        <div class="track-meta-row">
+          <button type="button" class="icon-btn" id="likeBtn" aria-label="Favoritar capítulo" aria-pressed="false">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          </button>
+
+          <div class="track-meta-center">
+            <h1 class="book-title-main" id="bookTitleMain">Uni-Duni-Tê</h1>
+            <p class="book-author-main" id="bookAuthorMain">M. J. Arlidge</p>
+            <span class="chapter-badge" id="currentChapterLabel">Capítulo 01</span>
+          </div>
+
+          <span style="width: 40px;" aria-hidden="true"></span>
+        </div>
+
+        <div class="waveform-box">
+          <div class="waveform-bars" id="waveformBars" aria-hidden="true"></div>
+          <label for="seekSlider" class="sr-only">Progresso do áudio</label>
+          <input type="range" id="seekSlider" class="seek-slider" min="0" max="100" value="0" step="0.1" aria-label="Progresso do capítulo" />
+          <div class="time-row">
+            <span id="currentTimeEl">0:00</span>
+            <span id="durationTimeEl">0:00</span>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button type="button" class="ctrl-secondary" id="speedBtn" aria-label="Alterar velocidade de reprodução">1.0x</button>
+
+          <button type="button" class="ctrl-skip" id="prevBtn" aria-label="Capítulo anterior">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+
+          <button type="button" class="kiss-play-btn" id="playPauseBtn" aria-label="Reproduzir audiobook" aria-pressed="false">
+            <svg class="kiss-svg" viewBox="0 0 120 90" aria-hidden="true">
+              <path d="M10 43 C26 19, 45 12, 60 27 C75 12, 94 19, 110 43 C93 47, 76 45, 60 42 C44 45, 27 47, 10 43 Z" fill="#E01E26"/>
+              <path d="M13 47 C30 53, 46 52, 60 48 C74 52, 90 53, 107 47 C96 74, 78 84, 60 84 C42 84, 24 74, 13 47 Z" fill="#D91E26"/>
+              <path d="M22 45 C38 49, 48 48, 60 45 C72 48, 82 49, 98 45" stroke="#9B0F16" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <span class="pause-overlay">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>
+            </span>
+          </button>
+
+          <button type="button" class="ctrl-skip" id="nextBtn" aria-label="Próximo capítulo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zm-10 12l8.5-6L6 6z"/></svg>
+          </button>
+
+          <button type="button" class="ctrl-secondary active" id="autoNextBtn" aria-label="Avanço automático de capítulo" aria-pressed="true" title="Avanço automático">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+          </button>
+        </div>
+
+        <div class="quick-jump-row">
+          <button type="button" class="pill-mini-btn" id="back15Btn">↺ -15s</button>
+          <button type="button" class="pill-mini-btn" id="fwd15Btn">+15s ↻</button>
+        </div>
+      </div>
+
+      <nav class="bottom-nav" aria-label="Navegação principal">
+        <button type="button" class="nav-tab active" data-nav="player">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          <span>Player</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="chapters">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Capítulos</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="library">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Áudios</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- TELA 2: CAPÍTULOS -->
+    <section class="phone-card" id="viewChapters" data-active="false" aria-label="Lista de capítulos">
+      <div class="phone-stripe-accent" aria-hidden="true"></div>
+
+      <header class="top-bar">
+        <button type="button" class="icon-btn" id="chaptersBackBtn" aria-label="Voltar ao reprodutor">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        </button>
+        <p class="top-title">Capítulos</p>
+        <span style="width: 40px;" aria-hidden="true"></span>
+      </header>
+
+      <div class="chapters-header">
+        <div class="thumb-cover">
+          <img id="thumbCoverImg" src="livros/uni-duni-te/capa.png" alt="Miniatura da capa do livro" />
+        </div>
+        <div class="chapters-meta">
+          <p class="meta-kicker" id="chaptersCountLabel">Audiobook</p>
+          <h2 class="chapters-book-title" id="chaptersBookTitle">Uni-Duni-Tê</h2>
+          <p class="chapters-author" id="chaptersAuthor">M. J. Arlidge</p>
+        </div>
+      </div>
+
+      <div class="action-pills">
+        <button type="button" class="btn-pill-primary" id="playAllBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Ouvir</span>
+        </button>
+        <button type="button" class="btn-pill-secondary" id="shuffleBtn" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          <span>Aleatório</span>
+        </button>
+      </div>
+
+      <div class="chapters-list-wrap">
+        <ul class="chapters-list" id="chaptersList" aria-label="Lista de capítulos do audiobook"></ul>
+      </div>
+
+      <div class="mini-player">
+        <div class="mini-cover">
+          <img id="miniCoverImg" src="livros/uni-duni-te/capa.png" alt="" />
+        </div>
+        <div class="mini-info" id="miniToPlayer" role="button" tabindex="0" aria-label="Voltar para tela Now Playing">
+          <p class="mini-title" id="miniTitle">Uni-Duni-Tê</p>
+          <p class="mini-author" id="miniSubtitle">M. J. Arlidge</p>
+        </div>
+        <button type="button" class="mini-play-btn" id="miniPlayBtn" aria-label="Reproduzir ou pausar">
+          <svg id="miniPlayIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+      </div>
+
+      <nav class="bottom-nav" aria-label="Navegação de capítulos">
+        <button type="button" class="nav-tab" data-nav="player">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          <span>Player</span>
+        </button>
+        <button type="button" class="nav-tab active" data-nav="chapters">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Capítulos</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="library">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Áudios</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- TELA 3: BIBLIOTECA DE ÁUDIOS -->
+    <section class="phone-card" id="viewLibrary" data-active="false" aria-label="Biblioteca de livros por gênero">
+      <div class="phone-stripe-accent" aria-hidden="true"></div>
+
+      <header class="top-bar">
+        <button type="button" class="icon-btn" id="libraryBackBtn" aria-label="Voltar ao reprodutor">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <p class="top-title">Biblioteca de Áudios</p>
+        <button type="button" class="icon-btn" id="logoutBtn" aria-label="Sair da conta" title="Sair">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </header>
+
+      <div class="library-body">
+        <div class="genre-filters" role="group" aria-label="Filtrar por gênero">
+          <button type="button" class="genre-pill active" data-genre="ALL">Todos</button>
+          <button type="button" class="genre-pill" data-genre="FAVORITOS">♥ Favoritos</button>
+          <button type="button" class="genre-pill" data-genre="ROMANCE">Romance</button>
+          <button type="button" class="genre-pill" data-genre="SUSPENSE">Suspense</button>
+        </div>
+
+        <div id="libraryGroups"></div>
+      </div>
+
+      <nav class="bottom-nav" aria-label="Navegação da biblioteca">
+        <button type="button" class="nav-tab" data-nav="player">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          <span>Player</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="chapters">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Capítulos</span>
+        </button>
+        <button type="button" class="nav-tab active" data-nav="library">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Áudios</span>
+        </button>
+      </nav>
+    </section>
+
+  </main>
+
+  <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+  <audio id="audioEl" preload="auto" playsinline></audio>
+
+  <script>
+    (async function () {
+      const USERS_KEY = "audiobook_pwa_users_v1";
+      const SESSION_KEY = "audiobook_pwa_session_v1";
+      let currentUser = localStorage.getItem(SESSION_KEY) || "";
+      function getUserStorageKey() {
+        return currentUser ? `audiobook_pwa_v1_${currentUser}` : "audiobook_pwa_v1";
+      }
+      const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
+
+      const FALLBACK_BOOKS = [
+        {
+          id: "uni-duni-te",
+          genre: "SUSPENSE",
+          title: "Uni-Duni-Tê",
+          author: "M. J. Arlidge",
+          coverUrl: "livros/uni-duni-te/capa.png",
+          localCover: "livros/uni-duni-te/capa.png",
+          tracks: [
+            { title: "Capítulo 01 — 04_1", url: "livros/uni-duni-te/01.mp3", meta: "Audiobook" },
+            { title: "Capítulo 02 — 05_2", url: "livros/uni-duni-te/02.mp3", meta: "Audiobook" },
+            { title: "Capítulo 03 — 06_3", url: "livros/uni-duni-te/03.mp3", meta: "Audiobook" },
+            { title: "Capítulo 04 — 07_4", url: "livros/uni-duni-te/04.mp3", meta: "Audiobook" },
+            { title: "Capítulo 05 — 08_5", url: "livros/uni-duni-te/05.mp3", meta: "Audiobook" },
+            { title: "Capítulo 06 — 09_6", url: "livros/uni-duni-te/06.mp3", meta: "Audiobook" }
+          ]
+        }
+      ];
+
+      let BOOKS = FALLBACK_BOOKS;
+      try {
+        const res = await fetch("livros.json", { cache: "no-store" });
+        if (res.ok) {
+          const parsed = await res.json();
+          if (Array.isArray(parsed) && parsed.length) BOOKS = parsed;
+        }
+      } catch (_) {}
+
+      const audio = document.getElementById("audioEl");
+      const viewLogin = document.getElementById("viewLogin");
+      const viewPlayer = document.getElementById("viewPlayer");
+      const viewChapters = document.getElementById("viewChapters");
+      const viewLibrary = document.getElementById("viewLibrary");
+      const loginForm = document.getElementById("loginForm");
+      const loginUser = document.getElementById("loginUser");
+      const loginPass = document.getElementById("loginPass");
+      const loginError = document.getElementById("loginError");
+      const loginHeading = document.getElementById("loginHeading");
+      const loginSub = document.getElementById("loginSub");
+      const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+      const loginSwitchText = document.getElementById("loginSwitchText");
+      const toggleAuthModeBtn = document.getElementById("toggleAuthModeBtn");
+      let isRegisterMode = false;
+
+      const chaptersList = document.getElementById("chaptersList");
+      const chaptersCountLabel = document.getElementById("chaptersCountLabel");
+      const chaptersBookTitle = document.getElementById("chaptersBookTitle");
+      const chaptersAuthor = document.getElementById("chaptersAuthor");
+
+      const bookTitleMain = document.getElementById("bookTitleMain");
+      const bookAuthorMain = document.getElementById("bookAuthorMain");
+      const currentChapterLabel = document.getElementById("currentChapterLabel");
+      const miniTitle = document.getElementById("miniTitle");
+      const miniSubtitle = document.getElementById("miniSubtitle");
+
+      const seekSlider = document.getElementById("seekSlider");
+      const currentTimeEl = document.getElementById("currentTimeEl");
+      const durationTimeEl = document.getElementById("durationTimeEl");
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const miniPlayBtn = document.getElementById("miniPlayBtn");
+      const miniPlayIcon = document.getElementById("miniPlayIcon");
+      const speedBtn = document.getElementById("speedBtn");
+      const autoNextBtn = document.getElementById("autoNextBtn");
+      const likeBtn = document.getElementById("likeBtn");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const waveformBars = document.getElementById("waveformBars");
+      const statusToast = document.getElementById("statusToast");
+
+      const mainCoverImg = document.getElementById("mainCoverImg");
+      const thumbCoverImg = document.getElementById("thumbCoverImg");
+      const miniCoverImg = document.getElementById("miniCoverImg");
+      const mainCoverFallback = document.getElementById("mainCoverFallback");
+      const fallbackTitle = document.getElementById("fallbackTitle");
+      const fallbackAuthor = document.getElementById("fallbackAuthor");
+      const libraryGroups = document.getElementById("libraryGroups");
+
+      let currentBook = BOOKS[0];
+      let currentIdx = 0;
+      let speedIdx = 0;
+      let autoNext = true;
+      let shuffleMode = false;
+      let likedSet = new Set();
+      let selectedGenre = "ALL";
+
+      const WAVE_HEIGHTS = [24, 38, 55, 42, 72, 90, 65, 48, 82, 95, 70, 50, 36, 60, 88, 76, 44, 62, 92, 80, 54, 40, 68, 86, 60, 45, 74, 96, 68, 52, 34, 58, 82, 64, 42, 70, 88, 56, 40, 62, 46, 30];
+      WAVE_HEIGHTS.forEach((h) => {
+        const bar = document.createElement("span");
+        bar.className = "wave-bar";
+        bar.style.height = h + "%";
+        waveformBars.appendChild(bar);
+      });
+
+      function showToast(msg) {
+        statusToast.textContent = msg;
+        statusToast.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => statusToast.classList.remove("show"), 3200);
+      }
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = Math.floor(sec % 60);
+        if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        return `${m}:${String(s).padStart(2, "0")}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+
+      function setBookCover(book) {
+        fallbackTitle.textContent = book.title;
+        fallbackAuthor.textContent = book.author;
+        const primary = book.coverUrl || book.localCover;
+        if (!primary) {
+          mainCoverImg.hidden = true;
+          mainCoverFallback.hidden = false;
+          thumbCoverImg.src = "";
+          miniCoverImg.src = "";
+          return;
+        }
+        mainCoverImg.hidden = false;
+        mainCoverFallback.hidden = true;
+        [mainCoverImg, thumbCoverImg, miniCoverImg].forEach(img => { img.src = primary; });
+      }
+
+      mainCoverImg.addEventListener("error", () => {
+        mainCoverImg.hidden = true;
+        mainCoverFallback.hidden = false;
+      });
+
+      function switchView(target) {
+        viewLogin.setAttribute("data-active", String(target === "login"));
+        viewPlayer.setAttribute("data-active", String(target === "player"));
+        viewChapters.setAttribute("data-active", String(target === "chapters"));
+        viewLibrary.setAttribute("data-active", String(target === "library"));
+      }
+
+      function setAuthMode(register) {
+        isRegisterMode = register;
+        loginError.textContent = "";
+        loginUser.removeAttribute("aria-invalid");
+        loginPass.removeAttribute("aria-invalid");
+        if (register) {
+          loginHeading.textContent = "Criar sua conta";
+          loginSub.textContent = "Salve seus favoritos e continue de onde parou";
+          loginSubmitBtn.textContent = "Criar conta";
+          loginSwitchText.textContent = "Já tem uma conta?";
+          toggleAuthModeBtn.textContent = "Entrar";
+          loginPass.autocomplete = "new-password";
+        } else {
+          loginHeading.textContent = "Bem-vinda de volta";
+          loginSub.textContent = "Entre para ouvir seus audiobooks e salvar seus favoritos";
+          loginSubmitBtn.textContent = "Entrar";
+          loginSwitchText.textContent = "Ainda não tem conta?";
+          toggleAuthModeBtn.textContent = "Criar conta";
+          loginPass.autocomplete = "current-password";
+        }
+      }
+
+      toggleAuthModeBtn.addEventListener("click", () => setAuthMode(!isRegisterMode));
+
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const u = loginUser.value.trim().toLowerCase();
+        const p = loginPass.value;
+        loginError.textContent = "";
+        loginUser.removeAttribute("aria-invalid");
+        loginPass.removeAttribute("aria-invalid");
+
+        if (!u) {
+          loginError.textContent = "Informe seu usuário ou e-mail.";
+          loginUser.setAttribute("aria-invalid", "true");
+          loginUser.focus();
+          return;
+        }
+        if (p.length < 4) {
+          loginError.textContent = "A senha deve ter pelo menos 4 caracteres.";
+          loginPass.setAttribute("aria-invalid", "true");
+          loginPass.focus();
+          return;
+        }
+
+        let users = {};
+        try { users = JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch (_) {}
+
+        if (isRegisterMode) {
+          if (users[u]) {
+            loginError.textContent = "Este usuário já existe. Tente entrar.";
+            loginUser.setAttribute("aria-invalid", "true");
+            return;
+          }
+          users[u] = btoa(unescape(encodeURIComponent(p)));
+          localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        } else {
+          if (!users[u] || users[u] !== btoa(unescape(encodeURIComponent(p)))) {
+            loginError.textContent = "Usuário ou senha incorretos. Se for seu primeiro acesso, clique em Criar conta.";
+            loginPass.setAttribute("aria-invalid", "true");
+            return;
+          }
+        }
+
+        currentUser = u;
+        localStorage.setItem(SESSION_KEY, currentUser);
+        loginPass.value = "";
+        restoreUserState();
+        switchView("player");
+        showToast(`Bem-vinda, ${u}!`);
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        audio.pause();
+        currentUser = "";
+        localStorage.removeItem(SESSION_KEY);
+        setAuthMode(false);
+        switchView("login");
+      });
+
+      document.getElementById("toChaptersBtn").addEventListener("click", () => switchView("chapters"));
+      document.getElementById("chaptersBackBtn").addEventListener("click", () => switchView("player"));
+      document.getElementById("libraryBackBtn").addEventListener("click", () => switchView("player"));
+      document.getElementById("miniToPlayer").addEventListener("click", () => switchView("player"));
+      document.querySelectorAll(".nav-tab[data-nav]").forEach(btn => {
+        btn.addEventListener("click", () => switchView(btn.dataset.nav));
+      });
+
+      function saveState() {
+        if (!currentUser) return;
+        try {
+          localStorage.setItem(getUserStorageKey(), JSON.stringify({
+            bookId: currentBook.id,
+            idx: currentIdx,
+            time: audio.currentTime || 0,
+            speedIdx,
+            autoNext,
+            liked: Array.from(likedSet)
+          }));
+        } catch (_) {}
+      }
+
+      function updateMediaSession(track) {
+        if (!("mediaSession" in navigator) || !track) return;
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: currentBook.author,
+          album: currentBook.title,
+          artwork: mainCoverImg.src ? [{ src: mainCoverImg.src, sizes: "512x512", type: "image/png" }] : []
+        });
+        navigator.mediaSession.setActionHandler("play", () => playCurrent());
+        navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+        navigator.mediaSession.setActionHandler("previoustrack", () => prevTrack());
+        navigator.mediaSession.setActionHandler("nexttrack", () => nextTrack());
+      }
+
+      function renderChapters() {
+        const tracks = currentBook.tracks || [];
+        chaptersList.innerHTML = "";
+        chaptersCountLabel.textContent = `Audiobook • ${tracks.length} capítulos`;
+        chaptersBookTitle.textContent = currentBook.title;
+        chaptersAuthor.textContent = currentBook.author;
+
+        if (!tracks.length) {
+          chaptersList.innerHTML = '<li style="padding:1rem;color:var(--ink-muted);text-align:center;">Nenhum capítulo adicionado ainda neste livro.</li>';
+          return;
+        }
+
+        tracks.forEach((t, idx) => {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chapter-item-btn" + (idx === currentIdx ? " active" : "");
+          const num = String(idx + 1).padStart(2, "0");
+          btn.innerHTML = `
+            <span class="chapter-num">${idx === currentIdx && !audio.paused ? "▶" : num}</span>
+            <span class="chapter-info">
+              <span class="chapter-name">${escapeHtml(t.title)}</span>
+              <span class="chapter-sub">${escapeHtml(currentBook.author)}${t.meta ? " • " + escapeHtml(t.meta) : ""}</span>
+            </span>
+          `;
+          btn.addEventListener("click", () => {
+            loadTrack(idx, 0, true);
+            switchView("player");
+          });
+          li.appendChild(btn);
+          chaptersList.appendChild(li);
+        });
+      }
+
+      function renderFavoritesSection() {
+        const favItems = [];
+        BOOKS.forEach(book => {
+          (book.tracks || []).forEach((track, idx) => {
+            if (likedSet.has(`${book.id}:${track.title}`)) favItems.push({ book, track, idx });
+          });
+        });
+
+        const sec = document.createElement("div");
+        sec.className = "genre-section";
+
+        if (!favItems.length) {
+          const empty = document.createElement("p");
+          empty.style.cssText = "font-size:0.85rem;color:var(--ink-muted);text-align:center;padding:1rem 0;";
+          empty.textContent = "Nenhum capítulo favoritado ainda. Toque no coração ♡ no player para salvar aqui.";
+          sec.appendChild(empty);
+        } else {
+          favItems.forEach(({ book, track, idx }) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "book-card-btn" + (book.id === currentBook.id && idx === currentIdx ? " active" : "");
+            const coverHtml = book.coverUrl
+              ? `<img src="${escapeHtml(book.coverUrl)}" alt="Capa de ${escapeHtml(book.title)}" />`
+              : `<span>${escapeHtml(book.title.charAt(0))}</span>`;
+            btn.innerHTML = `
+              <div class="book-card-cover">${coverHtml}</div>
+              <div class="book-card-info">
+                <p class="book-card-title">${escapeHtml(track.title)}</p>
+                <p class="book-card-author">${escapeHtml(book.title)} • ${escapeHtml(book.author)}</p>
+                <span class="book-card-tag">♥ Favorito</span>
+              </div>
+            `;
+            btn.addEventListener("click", () => {
+              selectBook(book, idx, 0, true);
+              switchView("player");
+            });
+            sec.appendChild(btn);
+          });
+        }
+        libraryGroups.appendChild(sec);
+      }
+
+      function renderLibrary() {
+        libraryGroups.innerHTML = "";
+        if (selectedGenre === "FAVORITOS") {
+          renderFavoritesSection();
+          return;
+        }
+
+        const genres = selectedGenre === "ALL" ? ["ROMANCE", "SUSPENSE"] : [selectedGenre];
+        genres.forEach(g => {
+          const booksInGenre = BOOKS.filter(b => b.genre === g);
+          if (!booksInGenre.length) return;
+
+          const sec = document.createElement("div");
+          sec.className = "genre-section";
+
+          booksInGenre.forEach(book => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "book-card-btn" + (book.id === currentBook.id ? " active" : "");
+            const coverHtml = book.coverUrl
+              ? `<img src="${escapeHtml(book.coverUrl)}" alt="Capa de ${escapeHtml(book.title)}" />`
+              : `<span>${escapeHtml(book.title.charAt(0))}</span>`;
+            btn.innerHTML = `
+              <div class="book-card-cover">${coverHtml}</div>
+              <div class="book-card-info">
+                <p class="book-card-title">${escapeHtml(book.title)}</p>
+                <p class="book-card-author">${escapeHtml(book.author)} • ${(book.tracks || []).length} capítulos</p>
+                <span class="book-card-tag">${escapeHtml(book.genre)}</span>
+              </div>
+            `;
+            btn.addEventListener("click", () => {
+              selectBook(book, 0, 0, false);
+              switchView("player");
+            });
+            sec.appendChild(btn);
+          });
+
+          libraryGroups.appendChild(sec);
+        });
+      }
+
+      document.querySelectorAll(".genre-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          selectedGenre = pill.dataset.genre;
+          document.querySelectorAll(".genre-pill").forEach(p => p.classList.toggle("active", p === pill));
+          renderLibrary();
+        });
+      });
+
+      function selectBook(book, idx = 0, startTime = 0, autoplay = false) {
+        currentBook = book;
+        bookTitleMain.textContent = book.title;
+        bookAuthorMain.textContent = book.author;
+        document.title = `${book.title} — ${book.author} | Audiobook`;
+        setBookCover(book);
+        loadTrack(idx, startTime, autoplay);
+        renderLibrary();
+      }
+
+      function loadTrack(idx, startTime = 0, autoplay = false) {
+        const tracks = currentBook.tracks || [];
+        if (!tracks[idx]) {
+          currentChapterLabel.textContent = "Sem capítulos";
+          audio.removeAttribute("src");
+          renderChapters();
+          return;
+        }
+        currentIdx = idx;
+        const track = tracks[idx];
+        audio.src = track.url;
+        audio.playbackRate = SPEEDS[speedIdx];
+
+        currentChapterLabel.textContent = track.title;
+        miniTitle.textContent = track.title;
+        miniSubtitle.textContent = `${currentBook.title} • ${currentBook.author}`;
+        durationTimeEl.textContent = "0:00";
+
+        const isLiked = likedSet.has(`${currentBook.id}:${track.title}`);
+        likeBtn.classList.toggle("liked", isLiked);
+        likeBtn.setAttribute("aria-pressed", String(isLiked));
+
+        audio.addEventListener("loadedmetadata", () => {
+          durationTimeEl.textContent = formatTime(audio.duration);
+          if (startTime > 0 && startTime < audio.duration) audio.currentTime = startTime;
+          if (autoplay) playCurrent();
+        }, { once: true });
+
+        updateMediaSession(track);
+        renderChapters();
+        saveState();
+      }
+
+      // Entonação da voz em tempo real
+      let audioCtx = null;
+      let analyser = null;
+      let freqData = null;
+      let waveRaf = null;
+      const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function ensureVoiceAnalyser() {
+        if (prefersReducedMotion || analyser) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+          const source = audioCtx.createMediaElementSource(audio);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          analyser.smoothingTimeConstant = 0.72;
+          source.connect(analyser);
+          analyser.connect(audioCtx.destination);
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+        } catch (_) { analyser = null; }
+      }
+
+      function resetWaveBars() {
+        const bars = waveformBars.children;
+        for (let i = 0; i < bars.length; i++) bars[i].style.height = WAVE_HEIGHTS[i] + "%";
+      }
+
+      function animateVoiceWave() {
+        if (audio.paused || !analyser || !freqData) {
+          waveRaf = null;
+          resetWaveBars();
+          return;
+        }
+        analyser.getByteFrequencyData(freqData);
+        const bars = waveformBars.children;
+        const maxBin = Math.min(freqData.length - 1, 44);
+        for (let i = 0; i < bars.length; i++) {
+          const bin = 1 + Math.floor((i / bars.length) * (maxBin - 1));
+          const v = freqData[bin] / 255;
+          const base = WAVE_HEIGHTS[i] * 0.35;
+          bars[i].style.height = Math.max(14, Math.min(100, Math.round(base + v * 75))) + "%";
+        }
+        waveRaf = requestAnimationFrame(animateVoiceWave);
+      }
+
+      async function playCurrent() {
+        const tracks = currentBook.tracks || [];
+        if (!tracks[currentIdx]) {
+          showToast("Este livro ainda não possui áudios.");
+          return;
+        }
+        ensureVoiceAnalyser();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        try {
+          await audio.play();
+        } catch (_) {
+          showToast("Toque novamente para liberar o áudio.");
+        }
+      }
+
+      function togglePlay() {
+        if (audio.paused) playCurrent();
+        else audio.pause();
+      }
+
+      function prevTrack() {
+        if (!(currentBook.tracks || []).length) return;
+        loadTrack(currentIdx > 0 ? currentIdx - 1 : 0, 0, true);
+      }
+
+      function nextTrack() {
+        const tracks = currentBook.tracks || [];
+        if (!tracks.length) return;
+        if (shuffleMode && tracks.length > 1) {
+          let r = currentIdx;
+          while (r === currentIdx) r = Math.floor(Math.random() * tracks.length);
+          loadTrack(r, 0, true);
+          return;
+        }
+        if (currentIdx < tracks.length - 1) loadTrack(currentIdx + 1, 0, true);
+      }
+
+      playPauseBtn.addEventListener("click", togglePlay);
+      miniPlayBtn.addEventListener("click", togglePlay);
+      document.getElementById("playAllBtn").addEventListener("click", () => {
+        if (audio.src) playCurrent();
+        else loadTrack(0, 0, true);
+      });
+      document.getElementById("prevBtn").addEventListener("click", prevTrack);
+      document.getElementById("nextBtn").addEventListener("click", nextTrack);
+      document.getElementById("back15Btn").addEventListener("click", () => {
+        audio.currentTime = Math.max(0, (audio.currentTime || 0) - 15);
+      });
+      document.getElementById("fwd15Btn").addEventListener("click", () => {
+        audio.currentTime = Math.min(audio.duration || (audio.currentTime || 0) + 15, (audio.currentTime || 0) + 15);
+      });
+
+      speedBtn.addEventListener("click", () => {
+        speedIdx = (speedIdx + 1) % SPEEDS.length;
+        const s = SPEEDS[speedIdx];
+        audio.playbackRate = s;
+        speedBtn.textContent = s.toFixed(s % 1 === 0 ? 1 : 2).replace(/\.00$/, ".0") + "x";
+        saveState();
+      });
+
+      autoNextBtn.addEventListener("click", () => {
+        autoNext = !autoNext;
+        autoNextBtn.classList.toggle("active", autoNext);
+        autoNextBtn.setAttribute("aria-pressed", String(autoNext));
+        saveState();
+      });
+
+      shuffleBtn.addEventListener("click", () => {
+        shuffleMode = !shuffleMode;
+        shuffleBtn.setAttribute("aria-pressed", String(shuffleMode));
+        shuffleBtn.style.borderColor = shuffleMode ? "var(--red-primary)" : "";
+        showToast(shuffleMode ? "Modo aleatório ativado" : "Modo sequencial");
+      });
+
+      likeBtn.addEventListener("click", () => {
+        const track = (currentBook.tracks || [])[currentIdx];
+        if (!track) return;
+        const key = `${currentBook.id}:${track.title}`;
+        if (likedSet.has(key)) likedSet.delete(key);
+        else likedSet.add(key);
+        const isLiked = likedSet.has(key);
+        likeBtn.classList.toggle("liked", isLiked);
+        likeBtn.setAttribute("aria-pressed", String(isLiked));
+        renderLibrary();
+        saveState();
+      });
+
+      function syncProgress() {
+        const dur = audio.duration || 0;
+        const cur = audio.currentTime || 0;
+        const pct = dur > 0 ? (cur / dur) * 100 : 0;
+        seekSlider.value = pct;
+        currentTimeEl.textContent = formatTime(cur);
+        if (dur > 0) durationTimeEl.textContent = formatTime(dur);
+
+        const bars = waveformBars.children;
+        const playedCount = Math.round((pct / 100) * bars.length);
+        for (let i = 0; i < bars.length; i++) bars[i].classList.toggle("played", i < playedCount);
+      }
+
+      audio.addEventListener("timeupdate", () => {
+        syncProgress();
+        if (Math.floor(audio.currentTime) % 5 === 0) saveState();
+      });
+
+      audio.addEventListener("play", () => {
+        playPauseBtn.classList.add("is-playing");
+        playPauseBtn.setAttribute("aria-pressed", "true");
+        playPauseBtn.setAttribute("aria-label", "Pausar audiobook");
+        miniPlayIcon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/>';
+        renderChapters();
+        if (!waveRaf && !prefersReducedMotion) {
+          ensureVoiceAnalyser();
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          waveRaf = requestAnimationFrame(animateVoiceWave);
+        }
+      });
+
+      audio.addEventListener("pause", () => {
+        playPauseBtn.classList.remove("is-playing");
+        playPauseBtn.setAttribute("aria-pressed", "false");
+        playPauseBtn.setAttribute("aria-label", "Reproduzir audiobook");
+        miniPlayIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
+        renderChapters();
+        if (waveRaf) { cancelAnimationFrame(waveRaf); waveRaf = null; }
+        resetWaveBars();
+      });
+
+      audio.addEventListener("ended", () => { if (autoNext) nextTrack(); });
+
+      seekSlider.addEventListener("input", () => {
+        if (!audio.duration) return;
+        audio.currentTime = (parseFloat(seekSlider.value) / 100) * audio.duration;
+        syncProgress();
+      });
+
+      waveformBars.addEventListener("click", (e) => {
+        if (!audio.duration) return;
+        const rect = waveformBars.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        audio.currentTime = ratio * audio.duration;
+        syncProgress();
+      });
+
+      // Registra Service Worker para funcionar como app instalável (PWA)
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      // Restaura estado salvo por usuário
+      function restoreUserState() {
+        let startIdx = 0;
+        let startTime = 0;
+        likedSet = new Set();
+        currentBook = BOOKS[0];
+        try {
+          const saved = JSON.parse(localStorage.getItem(getUserStorageKey()) || "null");
+          if (saved) {
+            const foundBook = BOOKS.find(b => b.id === saved.bookId);
+            if (foundBook) currentBook = foundBook;
+            if (typeof saved.idx === "number" && (currentBook.tracks || [])[saved.idx]) {
+              startIdx = saved.idx;
+              startTime = saved.time || 0;
+            }
+            if (typeof saved.speedIdx === "number" && SPEEDS[saved.speedIdx]) {
+              speedIdx = saved.speedIdx;
+              const s = SPEEDS[speedIdx];
+              speedBtn.textContent = s.toFixed(s % 1 === 0 ? 1 : 2).replace(/\.00$/, ".0") + "x";
+            }
+            if (typeof saved.autoNext === "boolean") {
+              autoNext = saved.autoNext;
+              autoNextBtn.classList.toggle("active", autoNext);
+            }
+            if (Array.isArray(saved.liked)) likedSet = new Set(saved.liked);
+          }
+        } catch (_) {}
+        selectBook(currentBook, startIdx, startTime, false);
+      }
+
+      if (currentUser) {
+        restoreUserState();
+        switchView("player");
+      } else {
+        selectBook(currentBook, 0, 0, false);
+        switchView("login");
+      }
+    })();
+  </script>
+</body>
+</html>

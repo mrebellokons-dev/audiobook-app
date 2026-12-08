@@ -1,0 +1,23 @@
+{
+  "name": "Audiobooks — Biblioteca",
+  "short_name": "Audiobooks",
+  "description": "Player de Audiobooks com estética romântica para Android, iOS e Windows.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF2EE",
+  "theme_color": "#D91E26",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./livros/uni-duni-te/capa.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
