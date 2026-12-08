@@ -1,4 +1,4 @@
-const CACHE_NAME = "audiobook-pwa-v2";
+const CACHE_NAME = "audiobook-pwa-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -25,16 +25,25 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-  // Áudios MP3: vai direto na rede (suporta Range/streaming)
-  if (req.url.endsWith(".mp3")) return;
+  const url = new URL(req.url);
 
+  // APIs e áudios vão direto para a rede
+  if (url.pathname.startsWith("/api/") || url.pathname.endsWith(".mp3")) return;
+
+  // App Shell (Cache-First com atualização em segundo plano):
+  // Abre instantaneamente com a tela rosinha do beijo mesmo se o Render estiver acordando
   event.respondWith(
-    fetch(req)
-      .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
-        return res;
-      })
-      .catch(() => caches.match(req))
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
+      const netFetch = fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || netFetch;
+    })
   );
 });

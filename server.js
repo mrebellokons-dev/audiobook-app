@@ -50,6 +50,12 @@ const server = http.createServer(async (req, res) => {
   const urlObj = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   const pathname = decodeURIComponent(urlObj.pathname);
 
+  if (pathname === "/api/ping") {
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    res.end('{"ok":true}');
+    return;
+  }
+
   // Proxy de streaming do Google Drive com suporte a Range (iOS/Android/Windows)
   const driveMatch = pathname.match(/^\/api\/drive\/([a-zA-Z0-9_-]+)$/);
   if (driveMatch) {

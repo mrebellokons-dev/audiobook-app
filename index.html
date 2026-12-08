@@ -104,10 +104,38 @@
     .phone-card[data-active="false"] { display: none; }
 
     @media (max-width: 599px) {
-      .phone-card {
-        border-radius: 26px;
-        min-height: calc(100dvh - 2.2rem);
+      html, body {
+        height: 100dvh;
+        overflow: hidden;
       }
+      .bijou-ribbon { height: 5px; }
+      .app-shell {
+        padding: 0;
+        max-width: 100%;
+        height: calc(100dvh - 5px);
+      }
+      .phone-card {
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        height: 100%;
+        min-height: 0;
+      }
+      .top-bar { padding: 0.55rem 1rem 0.25rem; }
+      .now-playing-body {
+        padding: 0.25rem 1.25rem 0.5rem;
+        justify-content: space-evenly;
+        overflow: hidden;
+      }
+      .cover-wrap {
+        max-width: min(240px, 32dvh, 66vw);
+        margin: 0.15rem auto 0.45rem;
+      }
+      .track-meta-row { margin-bottom: 0.35rem; }
+      .waveform-bars { height: 38px; }
+      .controls-row { margin: 0.45rem 0 0.25rem; }
+      .kiss-play-btn { width: 68px; height: 68px; }
+      .chapters-list-wrap { max-height: none; flex: 1; }
     }
 
     .phone-stripe-accent {
@@ -240,17 +268,21 @@
     .chapter-badge {
       display: inline-block;
       margin-top: 0.35rem;
+      font-family: inherit;
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--red-accessible);
       background: var(--red-soft);
-      padding: 0.2rem 0.65rem;
+      border: 1px solid rgba(217, 30, 38, 0.16);
+      padding: 0.22rem 0.72rem;
       border-radius: 999px;
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      cursor: pointer;
     }
+    .chapter-badge:hover { background: var(--bg-hover); }
 
     .waveform-box { margin: 0.25rem 0 0.4rem; position: relative; }
 
@@ -608,6 +640,46 @@
     }
     .status-toast.show { opacity: 1; }
 
+    /* Tela rosinha com o beijo enquanto o servidor acorda */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: linear-gradient(180deg, #FFEFF1 0%, #FAF2EE 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 2rem;
+      text-align: center;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .splash-overlay.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-kiss {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      animation: splashPulse 1.6s ease-in-out infinite;
+    }
+    .splash-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--red-accessible);
+      margin: 0;
+    }
+    @keyframes splashPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
     /* Corações transparentes flutuando pela tela ao favoritar */
     .floating-hearts-layer {
       position: fixed;
@@ -744,6 +816,10 @@
   </style>
 </head>
 <body>
+  <div class="splash-overlay" id="splashOverlay" aria-hidden="true">
+    <img class="splash-kiss" src="app-icon-192.png" alt="" />
+    <p class="splash-text">Preparando seus áudios...</p>
+  </div>
   <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
   <div class="bijou-ribbon" aria-hidden="true"></div>
 
@@ -811,7 +887,7 @@
           <div class="track-meta-center">
             <h1 class="book-title-main" id="bookTitleMain">Uni-Duni-Tê</h1>
             <p class="book-author-main" id="bookAuthorMain">M. J. Arlidge</p>
-            <span class="chapter-badge" id="currentChapterLabel">Capítulo 01</span>
+            <button type="button" class="chapter-badge" id="currentChapterLabel" aria-label="Abrir capítulo na aba Capítulos">Capítulo 01</button>
           </div>
 
           <span style="width: 40px;" aria-hidden="true"></span>
@@ -1014,6 +1090,18 @@
           ]
         }
       ];
+
+      const splashOverlay = document.getElementById("splashOverlay");
+      function hideSplash() {
+        if (splashOverlay) splashOverlay.classList.add("hide");
+      }
+      const splashTimer = setTimeout(hideSplash, 12000);
+      fetch("/api/ping", { cache: "no-store" })
+        .catch(() => {})
+        .finally(() => {
+          clearTimeout(splashTimer);
+          setTimeout(hideSplash, 200);
+        });
 
       let BOOKS = FALLBACK_BOOKS;
       try {
@@ -1232,7 +1320,14 @@
         switchView("login");
       });
 
-      document.getElementById("toChaptersBtn").addEventListener("click", () => switchView("chapters"));
+      function openChaptersAtActive() {
+        switchView("chapters");
+        const activeBtn = chaptersList.querySelector(".chapter-item-btn.active");
+        if (activeBtn) activeBtn.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+
+      document.getElementById("toChaptersBtn").addEventListener("click", openChaptersAtActive);
+      currentChapterLabel.addEventListener("click", openChaptersAtActive);
       document.getElementById("chaptersBackBtn").addEventListener("click", () => switchView("player"));
       document.getElementById("libraryBackBtn").addEventListener("click", () => switchView("player"));
       document.getElementById("miniToPlayer").addEventListener("click", () => switchView("player"));
