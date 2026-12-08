@@ -67,6 +67,7 @@ const server = http.createServer(async (req, res) => {
       const upstream = await fetchHttps(target, fwdHeaders);
       const outHeaders = {
         "Content-Type": upstream.headers["content-type"] || "application/octet-stream",
+        "Content-Disposition": "inline",
         "Accept-Ranges": upstream.headers["accept-ranges"] || "bytes",
         "Cache-Control": "public, max-age=3600"
       };
@@ -97,6 +98,7 @@ const server = http.createServer(async (req, res) => {
         entries.push({ id: m[1], name: m[2].trim() });
       }
       const cover = entries.find(e => /^capa\.(png|jpe?g|webp)$/i.test(e.name)) || entries.find(e => /\.(png|jpe?g|webp)$/i.test(e.name));
+      const pdf = entries.find(e => /^livro\.pdf$/i.test(e.name)) || entries.find(e => /\.pdf$/i.test(e.name));
       const tracks = entries
         .filter(e => /\.(mp3|m4a|m4b|ogg|wav|aac)$/i.test(e.name))
         .sort((a, b) => a.name.localeCompare(b.name, "pt-BR", { numeric: true }))
@@ -106,7 +108,7 @@ const server = http.createServer(async (req, res) => {
           meta: "Google Drive"
         }));
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache" });
-      res.end(JSON.stringify({ coverUrl: cover ? `/api/drive/${cover.id}` : "", tracks }));
+      res.end(JSON.stringify({ coverUrl: cover ? `/api/drive/${cover.id}` : "", pdfUrl: pdf ? `/api/drive/${pdf.id}` : "", tracks }));
     } catch (e) {
       res.writeHead(502, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ error: "Folder fetch failed" }));

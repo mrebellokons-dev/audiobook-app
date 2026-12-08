@@ -601,8 +601,8 @@
       border-top: 1px solid var(--border);
       background: var(--bg-card);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      padding: 0.45rem 0.25rem calc(0.45rem + env(safe-area-inset-bottom));
       flex-shrink: 0;
       margin-top: auto;
     }
@@ -757,7 +757,46 @@
       margin: 0 0 1.5rem;
     }
 
-    .login-field { margin-bottom: 1rem; }
+    .login-field { margin-bottom: 1rem; position: relative; }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrap input { padding-right: 2.8rem; }
+    .toggle-pass-btn {
+      position: absolute;
+      right: 0.45rem;
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .toggle-pass-btn:hover { background: var(--bg-hover); color: var(--ink); }
+
+    .forgot-link-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.45rem 0 0.75rem;
+    }
+    .forgot-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--red-accessible);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0.2rem 0.25rem;
+    }
 
     .login-field label {
       display: block;
@@ -809,6 +848,22 @@
       padding: 0.2rem 0.35rem;
     }
 
+    .pdf-reader-frame {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      border: none;
+      background: #FAF2EE;
+    }
+    .pdf-reader-actions {
+      padding: 0.5rem 1rem;
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-soft);
+      align-items: center;
+      justify-content: space-between;
+    }
     .sr-only {
       position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
     }
@@ -844,8 +899,17 @@
           </div>
 
           <div class="login-field">
-            <label for="loginPass">Senha</label>
-            <input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="••••••••" required />
+            <label for="loginPass" id="loginPassLabel">Senha</label>
+            <div class="password-wrap">
+              <input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="••••••••" required />
+              <button type="button" class="toggle-pass-btn" id="togglePassBtn" aria-label="Mostrar senha" aria-pressed="false">
+                <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="forgot-link-row">
+            <button type="button" class="forgot-link-btn" id="forgotPassBtn">Esqueci minha senha</button>
           </div>
 
           <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
@@ -946,6 +1010,10 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>Áudios</span>
         </button>
+        <button type="button" class="nav-tab" data-nav="pdfs">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>PDFs</span>
+        </button>
       </nav>
     </section>
 
@@ -1012,6 +1080,10 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>Áudios</span>
         </button>
+        <button type="button" class="nav-tab" data-nav="pdfs">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>PDFs</span>
+        </button>
       </nav>
     </section>
 
@@ -1052,7 +1124,66 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>Áudios</span>
         </button>
+        <button type="button" class="nav-tab" data-nav="pdfs">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>PDFs</span>
+        </button>
       </nav>
+    </section>
+
+    <!-- TELA 4: BIBLIOTECA DE LIVROS EM PDF -->
+    <section class="phone-card" id="viewPdfs" data-active="false" aria-label="Livros em PDF">
+      <header class="top-bar">
+        <button type="button" class="icon-btn" id="pdfsBackBtn" aria-label="Voltar ao reprodutor">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <p class="top-title">Livros em PDF</p>
+        <span style="width: 40px;" aria-hidden="true"></span>
+      </header>
+
+      <div class="library-body">
+        <div class="genre-filters" role="group" aria-label="Filtrar PDFs por gênero">
+          <button type="button" class="genre-pill pdf-pill active" data-pdf-genre="ALL">Todos</button>
+          <button type="button" class="genre-pill pdf-pill" data-pdf-genre="ROMANCE">Romance</button>
+          <button type="button" class="genre-pill pdf-pill" data-pdf-genre="SUSPENSE">Suspense</button>
+        </div>
+        <div id="pdfLibraryGroups"></div>
+      </div>
+
+      <nav class="bottom-nav" aria-label="Navegação dos PDFs">
+        <button type="button" class="nav-tab" data-nav="player">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          <span>Player</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="chapters">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Capítulos</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="library">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Áudios</span>
+        </button>
+        <button type="button" class="nav-tab active" data-nav="pdfs">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>PDFs</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- TELA 5: LEITOR DE PDF -->
+    <section class="phone-card" id="viewPdfReader" data-active="false" aria-label="Leitor de PDF">
+      <header class="top-bar">
+        <button type="button" class="icon-btn" id="pdfReaderBackBtn" aria-label="Voltar para lista de PDFs">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <p class="top-title" id="pdfReaderTitle">Leitura</p>
+        <span style="width: 40px;" aria-hidden="true"></span>
+      </header>
+      <div class="pdf-reader-actions">
+        <span style="font-size:0.8rem;color:var(--ink-muted);font-weight:600;" id="pdfReaderAuthor"></span>
+        <a id="pdfExternalLink" class="pill-mini-btn" href="#" target="_blank" rel="noopener" style="text-decoration:none;">Abrir / Baixar PDF</a>
+      </div>
+      <iframe id="pdfFrame" class="pdf-reader-frame" title="Leitor do livro em PDF"></iframe>
     </section>
 
   </main>
@@ -1079,6 +1210,7 @@
           driveFolderId: "12SQGqyQHUhDZlL3MaYt1PKa4J2X8DrU8",
           coverUrl: "/api/drive/1RzDcahbKSJg2F0b_LQKKCjqdUgxUjkc5",
           localCover: "/api/drive/1RzDcahbKSJg2F0b_LQKKCjqdUgxUjkc5",
+          pdfUrl: "/api/drive/1TEqOPxXBtTk88NPNT0l-PQxe1jQu72Q5",
           tracks: [
             { title: "Capítulo 01 — 04_1", url: "/api/drive/198xjghV4HrIaDl8-mC1fdQkZVsGUoHNk", meta: "Google Drive" },
             { title: "Capítulo 02 — 05_2", url: "/api/drive/10nCl-RghAL5IxKwK7SHzEXnlXhlq-7eI", meta: "Google Drive" },
@@ -1119,6 +1251,7 @@
           if (!r.ok) return;
           const info = await r.json();
           if (info.coverUrl) b.coverUrl = info.coverUrl;
+          if (info.pdfUrl) b.pdfUrl = info.pdfUrl;
           if (Array.isArray(info.tracks) && info.tracks.length) b.tracks = info.tracks;
         } catch (_) {}
       }));
@@ -1130,16 +1263,28 @@
       const viewPlayer = document.getElementById("viewPlayer");
       const viewChapters = document.getElementById("viewChapters");
       const viewLibrary = document.getElementById("viewLibrary");
+      const viewPdfs = document.getElementById("viewPdfs");
+      const viewPdfReader = document.getElementById("viewPdfReader");
+      const pdfLibraryGroups = document.getElementById("pdfLibraryGroups");
+      const pdfFrame = document.getElementById("pdfFrame");
+      const pdfReaderTitle = document.getElementById("pdfReaderTitle");
+      const pdfReaderAuthor = document.getElementById("pdfReaderAuthor");
+      const pdfExternalLink = document.getElementById("pdfExternalLink");
       const loginForm = document.getElementById("loginForm");
       const loginUser = document.getElementById("loginUser");
       const loginPass = document.getElementById("loginPass");
+      const loginPassLabel = document.getElementById("loginPassLabel");
+      const togglePassBtn = document.getElementById("togglePassBtn");
+      const eyeIcon = document.getElementById("eyeIcon");
+      const forgotPassBtn = document.getElementById("forgotPassBtn");
       const loginError = document.getElementById("loginError");
       const loginHeading = document.getElementById("loginHeading");
       const loginSub = document.getElementById("loginSub");
       const loginSubmitBtn = document.getElementById("loginSubmitBtn");
       const loginSwitchText = document.getElementById("loginSwitchText");
       const toggleAuthModeBtn = document.getElementById("toggleAuthModeBtn");
-      let isRegisterMode = false;
+      let authMode = "login"; // "login" | "register" | "reset"
+      let selectedPdfGenre = "ALL";
 
       const chaptersList = document.getElementById("chaptersList");
       const chaptersCountLabel = document.getElementById("chaptersCountLabel");
@@ -1235,31 +1380,59 @@
         viewPlayer.setAttribute("data-active", String(target === "player"));
         viewChapters.setAttribute("data-active", String(target === "chapters"));
         viewLibrary.setAttribute("data-active", String(target === "library"));
+        viewPdfs.setAttribute("data-active", String(target === "pdfs"));
+        viewPdfReader.setAttribute("data-active", String(target === "pdfReader"));
       }
 
-      function setAuthMode(register) {
-        isRegisterMode = register;
+      togglePassBtn.addEventListener("click", () => {
+        const show = loginPass.type === "password";
+        loginPass.type = show ? "text" : "password";
+        togglePassBtn.setAttribute("aria-pressed", String(show));
+        togglePassBtn.setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
+        eyeIcon.innerHTML = show
+          ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+          : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+      });
+
+      function setAuthMode(mode) {
+        authMode = mode;
         loginError.textContent = "";
         loginUser.removeAttribute("aria-invalid");
         loginPass.removeAttribute("aria-invalid");
-        if (register) {
+        if (mode === "register") {
           loginHeading.textContent = "Criar sua conta";
           loginSub.textContent = "Salve seus favoritos e continue de onde parou";
+          loginPassLabel.textContent = "Senha";
           loginSubmitBtn.textContent = "Criar conta";
           loginSwitchText.textContent = "Já tem uma conta?";
           toggleAuthModeBtn.textContent = "Entrar";
+          forgotPassBtn.hidden = true;
+          loginPass.autocomplete = "new-password";
+        } else if (mode === "reset") {
+          loginHeading.textContent = "Redefinir senha";
+          loginSub.textContent = "Informe seu usuário e escolha uma nova senha";
+          loginPassLabel.textContent = "Nova senha";
+          loginSubmitBtn.textContent = "Salvar nova senha";
+          loginSwitchText.textContent = "Lembrou da senha?";
+          toggleAuthModeBtn.textContent = "Voltar ao login";
+          forgotPassBtn.hidden = true;
           loginPass.autocomplete = "new-password";
         } else {
           loginHeading.textContent = "Bem-vinda de volta";
           loginSub.textContent = "Entre para ouvir seus audiobooks e salvar seus favoritos";
+          loginPassLabel.textContent = "Senha";
           loginSubmitBtn.textContent = "Entrar";
           loginSwitchText.textContent = "Ainda não tem conta?";
           toggleAuthModeBtn.textContent = "Criar conta";
+          forgotPassBtn.hidden = false;
           loginPass.autocomplete = "current-password";
         }
       }
 
-      toggleAuthModeBtn.addEventListener("click", () => setAuthMode(!isRegisterMode));
+      toggleAuthModeBtn.addEventListener("click", () => {
+        setAuthMode(authMode === "login" ? "register" : "login");
+      });
+      forgotPassBtn.addEventListener("click", () => setAuthMode("reset"));
 
       loginForm.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -1285,7 +1458,7 @@
         let users = {};
         try { users = JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch (_) {}
 
-        if (isRegisterMode) {
+        if (authMode === "register") {
           if (users[u]) {
             loginError.textContent = "Este usuário já existe. Tente entrar.";
             loginUser.setAttribute("aria-invalid", "true");
@@ -1293,6 +1466,15 @@
           }
           users[u] = btoa(unescape(encodeURIComponent(p)));
           localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        } else if (authMode === "reset") {
+          if (!users[u]) {
+            loginError.textContent = "Usuário não encontrado neste aparelho. Clique em Criar conta.";
+            loginUser.setAttribute("aria-invalid", "true");
+            return;
+          }
+          users[u] = btoa(unescape(encodeURIComponent(p)));
+          localStorage.setItem(USERS_KEY, JSON.stringify(users));
+          showToast("Senha atualizada!");
         } else {
           if (!users[u] || users[u] !== btoa(unescape(encodeURIComponent(p)))) {
             loginError.textContent = "Usuário ou senha incorretos. Se for seu primeiro acesso, clique em Criar conta.";
@@ -1304,6 +1486,7 @@
         currentUser = u;
         localStorage.setItem(SESSION_KEY, currentUser);
         loginPass.value = "";
+        loginPass.type = "password";
         restoreUserState();
         switchView("player");
         showToast(`Bem-vinda, ${u}!`);
@@ -1313,7 +1496,7 @@
         audio.pause();
         currentUser = "";
         localStorage.removeItem(SESSION_KEY);
-        setAuthMode(false);
+        setAuthMode("login");
         switchView("login");
       });
 
@@ -1327,6 +1510,11 @@
       currentChapterLabel.addEventListener("click", openChaptersAtActive);
       document.getElementById("chaptersBackBtn").addEventListener("click", () => switchView("player"));
       document.getElementById("libraryBackBtn").addEventListener("click", () => switchView("player"));
+      document.getElementById("pdfsBackBtn").addEventListener("click", () => switchView("player"));
+      document.getElementById("pdfReaderBackBtn").addEventListener("click", () => {
+        pdfFrame.src = "about:blank";
+        switchView("pdfs");
+      });
       document.getElementById("miniToPlayer").addEventListener("click", () => switchView("player"));
       document.querySelectorAll(".nav-tab[data-nav]").forEach(btn => {
         btn.addEventListener("click", () => switchView(btn.dataset.nav));
@@ -1477,11 +1665,65 @@
         });
       }
 
-      document.querySelectorAll(".genre-pill").forEach(pill => {
+      document.querySelectorAll(".genre-pill[data-genre]").forEach(pill => {
         pill.addEventListener("click", () => {
           selectedGenre = pill.dataset.genre;
-          document.querySelectorAll(".genre-pill").forEach(p => p.classList.toggle("active", p === pill));
+          document.querySelectorAll(".genre-pill[data-genre]").forEach(p => p.classList.toggle("active", p === pill));
           renderLibrary();
+        });
+      });
+
+      function openPdfBook(book) {
+        if (!book.pdfUrl) {
+          showToast("O PDF deste livro ainda não foi adicionado na pasta.");
+          return;
+        }
+        pdfReaderTitle.textContent = book.title;
+        pdfReaderAuthor.textContent = book.author;
+        pdfExternalLink.href = book.pdfUrl;
+        pdfFrame.src = book.pdfUrl;
+        switchView("pdfReader");
+      }
+
+      function renderPdfLibrary() {
+        pdfLibraryGroups.innerHTML = "";
+        const genres = selectedPdfGenre === "ALL" ? ["ROMANCE", "SUSPENSE"] : [selectedPdfGenre];
+        genres.forEach(g => {
+          const booksInGenre = BOOKS.filter(b => b.genre === g);
+          if (!booksInGenre.length) return;
+
+          const sec = document.createElement("div");
+          sec.className = "genre-section";
+
+          booksInGenre.forEach(book => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "book-card-btn";
+            const coverHtml = book.coverUrl
+              ? `<img src="${escapeHtml(book.coverUrl)}" alt="Capa de ${escapeHtml(book.title)}" />`
+              : `<span>${escapeHtml(book.title.charAt(0))}</span>`;
+            const statusText = book.pdfUrl ? "PDF disponível" : "PDF em breve";
+            btn.innerHTML = `
+              <div class="book-card-cover">${coverHtml}</div>
+              <div class="book-card-info">
+                <p class="book-card-title">${escapeHtml(book.title)}</p>
+                <p class="book-card-author">${escapeHtml(book.author)} • ${statusText}</p>
+                <span class="book-card-tag">${escapeHtml(book.genre)} • PDF</span>
+              </div>
+            `;
+            btn.addEventListener("click", () => openPdfBook(book));
+            sec.appendChild(btn);
+          });
+
+          pdfLibraryGroups.appendChild(sec);
+        });
+      }
+
+      document.querySelectorAll(".pdf-pill[data-pdf-genre]").forEach(pill => {
+        pill.addEventListener("click", () => {
+          selectedPdfGenre = pill.dataset.pdfGenre;
+          document.querySelectorAll(".pdf-pill[data-pdf-genre]").forEach(p => p.classList.toggle("active", p === pill));
+          renderPdfLibrary();
         });
       });
 
@@ -1493,6 +1735,7 @@
         setBookCover(book);
         loadTrack(idx, startTime, autoplay);
         renderLibrary();
+        renderPdfLibrary();
       }
 
       function loadTrack(idx, startTime = 0, autoplay = false) {

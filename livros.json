@@ -7,14 +7,8 @@
     "driveFolderId": "12SQGqyQHUhDZlL3MaYt1PKa4J2X8DrU8",
     "coverUrl": "/api/drive/1RzDcahbKSJg2F0b_LQKKCjqdUgxUjkc5",
     "localCover": "/api/drive/1RzDcahbKSJg2F0b_LQKKCjqdUgxUjkc5",
-    "tracks": [
-      { "title": "Capítulo 01 — 04_1", "url": "/api/drive/198xjghV4HrIaDl8-mC1fdQkZVsGUoHNk", "meta": "Google Drive" },
-      { "title": "Capítulo 02 — 05_2", "url": "/api/drive/10nCl-RghAL5IxKwK7SHzEXnlXhlq-7eI", "meta": "Google Drive" },
-      { "title": "Capítulo 03 — 06_3", "url": "/api/drive/1lI7_FmV3jigWRdEoOmbFh6EO3li3Ct7a", "meta": "Google Drive" },
-      { "title": "Capítulo 04 — 07_4", "url": "/api/drive/1vXZRX8OUzK1_ecKAwSzcE7Owo5ubFa8R", "meta": "Google Drive" },
-      { "title": "Capítulo 05 — 08_5", "url": "/api/drive/1xjyNHyXDrEQdgH2i4ZpYXs4vnqguGbSn", "meta": "Google Drive" },
-      { "title": "Capítulo 06 — 09_6", "url": "/api/drive/11VJ1jicIUFLUXqJODQF66lUjxJ40BV2T", "meta": "Google Drive" }
-    ]
+    "pdfUrl": "/api/drive/1TEqOPxXBtTk88NPNT0l-PQxe1jQu72Q5",
+    "tracks": []
   },
   {
     "id": "leitura-de-verao",
@@ -22,8 +16,9 @@
     "title": "Leitura de verão",
     "author": "Emily Henry",
     "driveFolderId": "1F8Y3Vs0wxBYxu8Mpwtvsx24p2NuMMJQV",
-    "coverUrl": "",
-    "localCover": "",
+    "coverUrl": "/api/drive/1JvwSIq95MVfkJZKGOS91J0QZD6xrwi4L",
+    "localCover": "/api/drive/1JvwSIq95MVfkJZKGOS91J0QZD6xrwi4L",
+    "pdfUrl": "",
     "tracks": []
   }
 ]
