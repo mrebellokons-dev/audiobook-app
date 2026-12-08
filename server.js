@@ -65,8 +65,9 @@ const server = http.createServer(async (req, res) => {
     if (req.headers.range) fwdHeaders.Range = req.headers.range;
     try {
       const upstream = await fetchHttps(target, fwdHeaders);
+      const forcedType = urlObj.searchParams.get("type") === "pdf" ? "application/pdf" : null;
       const outHeaders = {
-        "Content-Type": upstream.headers["content-type"] || "application/octet-stream",
+        "Content-Type": forcedType || upstream.headers["content-type"] || "application/octet-stream",
         "Content-Disposition": "inline",
         "Accept-Ranges": upstream.headers["accept-ranges"] || "bytes",
         "Cache-Control": "public, max-age=3600"
@@ -108,7 +109,7 @@ const server = http.createServer(async (req, res) => {
           meta: "Google Drive"
         }));
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache" });
-      res.end(JSON.stringify({ coverUrl: cover ? `/api/drive/${cover.id}` : "", pdfUrl: pdf ? `/api/drive/${pdf.id}` : "", tracks }));
+      res.end(JSON.stringify({ coverUrl: cover ? `/api/drive/${cover.id}` : "", pdfUrl: pdf ? `/api/drive/${pdf.id}?type=pdf` : "", tracks }));
     } catch (e) {
       res.writeHead(502, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ error: "Folder fetch failed" }));
